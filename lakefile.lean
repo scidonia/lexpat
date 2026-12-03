@@ -2,7 +2,7 @@ import Lake
 open System Lake DSL
 
 package lexpat where
-  version := v!"0.1.0"
+  version := v!"0.2.0"
   description := "XML 1.0 parsing semantics in Lean 4, with a resumable streaming core and a bounded differential fixture against libexpat."
   keywords := #["xml", "parser", "security", "expat", "lean4"]
   license := "Apache-2.0"
@@ -13,8 +13,9 @@ package lexpat where
   fixedToolchain := true
 
 /-- The **library**: the decoder, the XML 1.0 predicates and lexer, the shared
-grammar helpers, the resumable streaming core, the one-shot wrapper, the C ABI
-bridge and the decoder proofs. It imports nothing from `LexPat/Exe/`. -/
+grammar helpers, the resumable streaming core, the one-shot wrapper, the bounded
+writer, the C ABI bridge and the decoder proofs. It imports nothing from
+`LexPat/Exe/`. -/
 @[default_target] lean_lib LexPat where
   globs := #[.one `LexPat,
              .one `LexPat.Types,
@@ -24,6 +25,7 @@ bridge and the decoder proofs. It imports nothing from `LexPat/Exe/`. -/
              .one `LexPat.Grammar,
              .one `LexPat.Stream,
              .one `LexPat.Parser,
+             .one `LexPat.Writer,
              .one `LexPat.CAbi]
 
 /-- The C ABI artifact: `include/expat.h` over a shared object with

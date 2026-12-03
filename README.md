@@ -162,6 +162,39 @@ UTF-8, UTF-16, ISO-8859-1 and US-ASCII decide which *scalars* exist, while
 `Char`, `NameStartChar` and `NameChar` decide which scalars an XML document may
 use.
 
+## Bounded writer
+
+`LexPat.Writer.serialize` writes one UTF-8 XML 1.0 document from an element
+tree, with a caller-supplied output-byte limit.
+`Element` is the required root; text and nested elements occur only as ordered
+child content. The tree cannot represent a bare text root, a second root, an
+XML declaration, comments, processing instructions, CDATA, a DTD or entity
+reference. Input text is emitted as character data; input that looks like a
+reference is escaped rather than resolved. Empty elements are self-closing,
+attribute and child order is preserved, and no namespace processing happens: a
+colon is an ordinary name character and `xmlns` is an ordinary attribute name.
+
+Text escapes `&`, `<`, `>` and CR as `&amp;`, `&lt;`, `&gt;` and `&#xD;`; tab
+and LF stay literal, and neither quote is escaped. Attribute values escape `&`,
+`<`, `"`, tab, LF and CR as `&amp;`, `&lt;`, `&quot;`, `&#x9;`, `&#xA;` and
+`&#xD;`; `>` stays literal.
+
+`maxBytes` bounds the whole emitted document in UTF-8 bytes, markup and escapes
+included. The check runs before each append, so an accepted result never
+exceeds the limit and a refused one returns no partial document. The four typed
+refusals are:
+
+* `invalidName name` for an empty name or one that is not an XML `Name`;
+* `invalidChar scalar` for a text or attribute-value character outside the XML
+  1.0 `Char` production;
+* `duplicateAttribute name` when one element repeats an attribute name;
+* `limitExceeded limit` when the next append would exceed `maxBytes`.
+
+The exact escaping tables, budget boundary examples and unmodeled constructs are
+in [`docs/writer.md`](docs/writer.md). Like the rest of the Lean library API,
+the writer is not a supported integration route; the C ABI artifact described
+above remains the only supported integration route.
+
 ## Demonstration executable
 
 `lexpatTrace` is a bounded demonstration and differential fixture. It is **not**

@@ -20,3 +20,4 @@ import LexPat.Encoding
 import LexPat.Grammar
 import LexPat.Stream
 import LexPat.Parser
+import LexPat.Writer
