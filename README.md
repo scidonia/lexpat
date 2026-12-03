@@ -35,7 +35,7 @@ nix develop -c python3 tests/c-abi-differential.py
 Downstream packages pin the release tag rather than a commit:
 
 ```lean
-require lexpat from git "https://github.com/scidonia/lexpat.git"@"v0.1.0"
+require lexpat from git "https://github.com/scidonia/lexpat.git"@"v0.2.0"
 ```
 
 A bare `lake build` compiles `LexPat` and its proofs with the Lean toolchain
