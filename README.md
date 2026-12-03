@@ -301,14 +301,17 @@ differential replay, injected shim OOM and the fuzz smoke; the benchmark is not
 part of it.
 
 `tests/security-scaling-ci.sh` is the separate scaling step CI runs right after
-it. `--out` must not exist yet; each attempt gets its own directory, log, CSV,
-report and drift signal. The comparator writes
-`drift-inconclusive.signal` with exactly `DRIFT_INCONCLUSIVE_V1\n` and exits 3
-only when the drift control moved more than 15%, and the helper retries once
-after 30 seconds only for that status plus that marker. A build, driver, Nix or
-timeout failure, a missing or mismatched marker, an incomplete report and an
-existing output root all stop at the first attempt; two inconclusive attempts
-exit 3, which fails the step instead of calling an unmeasured session green.
+it. On the shared runner its timing result is advisory: a failure is reported
+and its diagnostics uploaded, but it does not fail the job. It is blocking only
+when the workflow is dispatched to a dedicated runner label. `--out` must not
+exist yet; each attempt gets its own directory, log, CSV, report and drift
+signal. The comparator writes `drift-inconclusive.signal` with exactly
+`DRIFT_INCONCLUSIVE_V1\n` and exits 3 only when the drift control moved more
+than 15%, and the helper retries once after 30 seconds only for that status
+plus that marker. A build, driver, Nix or timeout failure, a missing or
+mismatched marker, an incomplete report and an existing output root all stop at
+the first attempt; two inconclusive attempts exit 3, so a blocking run reports
+an unmeasured session instead of green.
 
 `tests/security-fuzz-smoke.sh` runs the bounded parser, C ABI, shipped-artifact
 and in-process differential libFuzzer targets. The artifact target instruments

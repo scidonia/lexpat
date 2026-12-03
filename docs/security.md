@@ -195,9 +195,10 @@ nix develop -c bash tests/security-fuzz-smoke.sh --out /tmp/lexpat-fuzz
 
 `tests/security-ci.sh` runs the CVE, fixed differential, injected sanitizer and
 fuzz-smoke stages in that order; CI applies one 300-second outer cap to the
-whole command. The scaling sentinel is a separate required step, because the
-drift control classifies a measurement session rather than a security failure.
-`tests/security-scaling-ci.sh` runs
+whole command. The scaling sentinel is a separate step, because the drift
+control classifies a measurement session rather than a security failure; CI
+treats it as advisory on the shared runner and blocking only for a
+dedicated-runner dispatch. `tests/security-scaling-ci.sh` runs
 `tests/security-benchmark.sh --suite ci`, requires an `--out` that does not
 exist yet, and retries exactly once after 30 seconds only when an attempt exits
 3 *and* left `drift-inconclusive.signal` with exactly
@@ -205,7 +206,7 @@ exist yet, and retries exactly once after 30 seconds only when an attempt exits
 report, and only for a drift-control shift above 15%. A build, driver, Nix or
 timeout failure, a missing, partial or mismatched marker, an incomplete report
 or CSV, a marker on another status and an existing output root all stop at the
-first attempt. Two inconclusive attempts exit 3 and the step fails, so an
-unmeasured session is never reported as a pass. Long campaigns are run
+first attempt. Two inconclusive attempts exit 3, so a blocking run fails rather
+than reporting an unmeasured session as a pass. Long campaigns are run
 separately with `tests/security-fuzz-campaign.sh` and write only under an
 external `--out` directory.

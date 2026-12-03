@@ -188,13 +188,15 @@ nix develop -c bash tests/security-fuzz-smoke.sh --out /tmp/lexpat-fuzz
 
 `tests/security-ci.sh --out <absolute-dir>` runs the CVE, fixed differential,
 injected OOM and fuzz smoke stages in order. The scaling sentinel runs as its
-own required step: `tests/security-scaling-ci.sh` requires an `--out` that does
-not exist yet, keeps each attempt's log, CSV, report and drift signal, and
-retries once after 30 seconds only for a comparator exit status 3 accompanied
-by `drift-inconclusive.signal` holding exactly `DRIFT_INCONCLUSIVE_V1\n`. A
+own step, advisory on the shared runner and blocking only for a
+dedicated-runner dispatch: `tests/security-scaling-ci.sh` requires an `--out`
+that does not exist yet, keeps each attempt's log, CSV, report and drift
+signal, and retries once after 30 seconds only for a comparator exit status 3
+accompanied by `drift-inconclusive.signal` holding exactly
+`DRIFT_INCONCLUSIVE_V1\n`. A
 build, driver, Nix or timeout failure, a missing or mismatched marker, an
 incomplete report and an existing output root stop at the first attempt; two
-inconclusive attempts exit 3 and fail the step. Long campaigns use
+inconclusive attempts exit 3, so a blocking run fails. Long campaigns use
 `tests/security-fuzz-campaign.sh` with the counts and seeds recorded in
 `docs/security.md`; they write only under an external output directory. No
 campaign corpus, crash file, binary or per-run log is committed.

@@ -8,7 +8,9 @@
 # each family block. On a shared runner the drift control can move above 15%
 # without any scaling change, and that makes the session inconclusive rather
 # than failed. This helper retries exactly once for that classification and for
-# nothing else.
+# nothing else. CI runs this script as an advisory step on the shared runner and
+# makes it blocking only for a dispatch to a dedicated runner label; the exit
+# status below is unchanged either way.
 #
 # Retry policy. Only the comparator can classify a session inconclusive, so the
 # helper retries only when the attempt exits 3 *and* the comparator's exclusive

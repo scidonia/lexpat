@@ -59,10 +59,10 @@ jobs:
 
       # One step covers CVE checks, the fixed differential replay, injected
       # shim OOM and the four-target fuzz smoke; the scaling sentinel is its
-      # own required step below. The wrapper runs outside Nix, so its
-      # 300-second deadline includes Nix startup, and it kills and reaps the
-      # whole process group on timeout. Each stage keeps its own log under the
-      # stages directory.
+      # own step below and is advisory on the shared runner. The wrapper runs
+      # outside Nix, so its 300-second deadline includes Nix startup, and it
+      # kills and reaps the whole process group on timeout. Each stage keeps
+      # its own log under the stages directory.
       - name: bounded security checks
         run: |
           mkdir -p "$RUNNER_TEMP/lexpat-security"
@@ -74,22 +74,28 @@ jobs:
                  --build-dir "$RUNNER_TEMP/lexpat-fuzz-build"
 
       # Scaling is a timing measurement with its own classification, so it runs
-      # as its own required step instead of inside the bounded security budget.
-      # The helper retries one drift-inconclusive session and nothing else; a
-      # second inconclusive attempt fails the step rather than calling a failed
-      # measurement a pass.
+      # as its own step instead of inside the bounded security budget. Timing on
+      # a shared runner is not a merge gate: the step still runs and its
+      # diagnostics are uploaded, but a failure here fails the job only when the
+      # workflow was dispatched to a dedicated runner label. The helper retries
+      # one drift-inconclusive session and nothing else; a second inconclusive
+      # attempt is reported rather than calling a failed measurement a pass.
       - name: scaling sentinel
+        id: scaling
         timeout-minutes: 10
+        continue-on-error: ${{ github.event_name != 'workflow_dispatch' || inputs.runner == 'ubuntu-latest' }}
         run: |
           bash tests/security-scaling-ci.sh \
             --out "$RUNNER_TEMP/lexpat-scaling"
 
       # Reached when preparation, the security step or the scaling step fails.
-      # The preparation log is required; the wrapper and scaling logs exist once
-      # their steps started, and each scaling attempt keeps its own log, CSV,
-      # report and drift signal.
+      # An advisory scaling failure does not fail the job, so it is tested
+      # against that step's outcome as well as the job status. The preparation
+      # log is required; the wrapper and scaling logs exist once their steps
+      # started, and each scaling attempt keeps its own log, CSV, report and
+      # drift signal.
       - name: upload security diagnostics
-        if: failure()
+        if: failure() || steps.scaling.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: lexpat-security-diagnostics

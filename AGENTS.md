@@ -48,7 +48,8 @@ target and is not part of the library or the artifact. `.github/workflows/ci.yml
 the clean build, the C ABI contracts A1, A2 and A3, one combined security step
 under a 300-second process-group deadline held by
 `scripts/run-bounded-security.py`, the scaling sentinel in its own
-`timeout-minutes: 10` step through `tests/security-scaling-ci.sh`, the C
+`timeout-minutes: 10` step through `tests/security-scaling-ci.sh`, advisory on
+the shared runner and blocking only for a dedicated-runner dispatch, the C
 differential, the artifact verification, the memory checks, the one-shot
 contract, the streaming checks, the full differential, the `limits` group, the
 admit check and the proof audit, in that order, after installing Nix with
@@ -307,9 +308,12 @@ child's status. The log names the last `security-ci:` stage that started and is
 kept on every outcome. The hosted job adds `--build-dir` for a prepared fuzz
 build, which the step verifies before any target or parser runs.
 
-The scaling sentinel is a separate required step because it measures timing
-rather than security. `tests/security-scaling-ci.sh --out <absolute-directory>`
-requires a path that does not exist yet, gives each attempt its own
+The scaling sentinel is a separate step because it measures timing rather than
+security. CI runs it as advisory on the shared runner: a failure is reported
+and its diagnostics uploaded, but the job fails only when the workflow was
+dispatched to a dedicated runner label.
+`tests/security-scaling-ci.sh --out <absolute-directory>` requires a path that
+does not exist yet, gives each attempt its own
 `attempt-N` directory and log, and retries exactly once after 30 seconds when
 an attempt is drift-inconclusive: exit status 3 from
 `tests/security/benchmark_compare.py` together with that attempt's
@@ -318,10 +322,10 @@ is created exclusively after the comparator wrote its report. A build,
 compiler, driver, Nix or timeout failure has no such marker and stops at the
 first attempt; a marker on any other status, an incomplete report or CSV, a
 partial or mismatched marker and an existing output root are errors, not
-retries. Two inconclusive attempts exit 3 and the step fails: the session is
-unmeasured, never green. `tests/security-scaling-retry.py` exercises the
-comparator's statuses and the shipped helper's retry policy with generated
-CSVs and process doubles.
+retries. Two inconclusive attempts exit 3, so a blocking run fails rather than
+calling an unmeasured session green.
+`tests/security-scaling-retry.py` exercises the comparator's statuses and the
+shipped helper's retry policy with generated CSVs and process doubles.
 
 The original 108-case `tests/corpus/` tree is unchanged. Security-specific
 inputs, provenance and expectations live under `tests/security/` and are driven
