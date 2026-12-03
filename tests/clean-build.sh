@@ -43,6 +43,13 @@ echo "clean-build: building in $tmp"
 cd "$tmp"
 nix develop -c lake build
 
+if [ -e "$tmp/.lake/build/lib/liblexpat.so.1" ]; then
+  echo "clean-build: a bare lake build produced liblexpat.so.1; the C ABI artifact is opt-in" >&2
+  exit 1
+fi
+
+nix develop -c lake build lexpatCAbi
+
 lib="$tmp/.lake/build/lib/liblexpat.so.1"
 if [ ! -f "$lib" ]; then
   echo "clean-build: liblexpat.so.1 was not produced" >&2

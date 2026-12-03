@@ -15,7 +15,7 @@ fi
 trap 'rm -rf -- "$tmp"' EXIT
 
 cd "$repo"
-nix develop -c lake build
+nix develop -c lake build lexpatCAbi
 
 for artifact in "$lib/liblexpat.so.1" "$lib/liblexpat.so" "$repo/include/expat.h"; do
   if [ ! -e "$artifact" ]; then

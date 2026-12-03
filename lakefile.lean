@@ -30,8 +30,12 @@ bridge and the decoder proofs. It imports nothing from `LexPat/Exe/`. -/
 a versioned SONAME. The target collects the Lean module objects with exported
 symbols and runs the checked-in build script, which compiles the C shim and
 links both halves. Its documented subset is checked by `tests/c-abi-contract.sh`,
-`tests/c-abi-differential.py`, `tests/c-abi-verify.py` and `tests/c-abi-memory.sh`. -/
-@[default_target] target lexpatCAbi : FilePath := do
+`tests/c-abi-differential.py`, `tests/c-abi-verify.py` and `tests/c-abi-memory.sh`.
+
+It is **not** a default target: a bare `lake build` compiles the Lean library
+and its proofs and needs no C compiler, and this artifact is built by name with
+`lake build lexpatCAbi`. -/
+target lexpatCAbi : FilePath := do
   let pkg ← getRootPackage
   let some lib := (← findLeanLib? `LexPat)
     | error "lexpat: the LexPat library is missing"
@@ -53,8 +57,9 @@ links both halves. Its documented subset is checked by `tests/c-abi-contract.sh`
       args := #[buildScript.toString, "--out", out.toString] ++ objs.map (·.toString)
     }
 
-/- The executable is **not** a default target: a bare `lake build` is the library,
-its proofs and the C ABI artifact. `lexpatTrace` is a bounded
+/- The executable is **not** a default target: a bare `lake build` is the library
+and its proofs, and the C ABI artifact is built by name with
+`lake build lexpatCAbi`. `lexpatTrace` is a bounded
 demonstration and differential fixture, built on demand with
 `lake build lexpatTrace`. -/
 lean_exe lexpatTrace where

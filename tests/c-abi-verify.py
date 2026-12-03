@@ -3112,8 +3112,10 @@ class Checks:
             need(command in agents, f"AGENTS.md omits the test command: {command}")
         need("ASan" in agents and "Valgrind" in agents,
              "AGENTS.md does not record the memory detectors and their limits")
-        need("# library, proofs and the C ABI artifact" in agents,
-             "AGENTS.md understates what the default lake build produces")
+        need("# library and proofs (Lean only)" in agents,
+             "AGENTS.md does not record that a bare lake build is Lean-only")
+        need("lake build lexpatCAbi" in agents,
+             "AGENTS.md omits the artifact's opt-in build command")
         need("lake build FuzzParser" in agents,
              "AGENTS.md omits the test-only fuzz parser target")
         need("library coverage is absent" in agents,

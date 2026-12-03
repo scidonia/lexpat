@@ -13,9 +13,10 @@
 # With `--build-dir`, the prepared build is verified against its own content
 # manifests before any runtime check: a missing, stale or mismatched build is
 # refused rather than used. The same check runs again after the C ABI artifact
-# build, because `lake build` can relink the shipped artifact or regenerate Lean
-# C after the entry check. Without `--build-dir`, the script builds the fuzz
-# targets under `--out`, verifies that fresh build, and then runs the checks.
+# build, because `lake build lexpatCAbi` can relink the shipped artifact or
+# regenerate Lean C after the entry check. Without `--build-dir`, the script
+# builds the fuzz targets under `--out`, verifies that fresh build, and then
+# runs the checks.
 #
 # Every stage announces its start, prints its elapsed time and keeps its own log
 # under <out>/stages. On failure the script names the failed stage and its log,

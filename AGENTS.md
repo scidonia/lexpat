@@ -8,7 +8,8 @@ this repository's behavior, not how any particular change was produced.
 All Lean and C toolchain commands run through the pinned dev shell:
 
 ```sh
-nix develop -c lake build                      # library, proofs and the C ABI artifact
+nix develop -c lake build                      # library and proofs (Lean only)
+nix develop -c lake build lexpatCAbi           # the C ABI artifact, by name
 nix develop -c lake build lexpatTrace          # the demonstration executable
 nix develop -c lake build lexpatEvents         # raw-event attribute-order driver
 nix develop -c lake env lean --run tests/OneShotPrecedence.lean
@@ -38,11 +39,12 @@ nix develop -c bash tests/no-admits.sh
 nix develop -c lake env lean LexPat/Encoding/Proofs.lean
 ```
 
-`lake build` builds the default library, the proofs and the C ABI artifact;
-`LexPat/Exe` is excluded and the executable is deliberately not a default
-target. `lake build FuzzParser` type-checks the test-only raw parser entry
-point used by the fuzz target; it is not a default target and is not part of
-the library or the artifact. `.github/workflows/ci.yml` runs the library build,
+`lake build` builds the default library and its proofs and needs nothing outside
+the Lean toolchain; the C ABI artifact is opt-in and built by name with
+`lake build lexpatCAbi`. `LexPat/Exe` is excluded and the executable is
+deliberately not a default target. `lake build FuzzParser` type-checks the
+test-only raw parser entry point used by the fuzz target; it is not a default
+target and is not part of the library or the artifact. `.github/workflows/ci.yml` runs the library build,
 the clean build, the C ABI contracts A1, A2 and A3, one combined security step
 under a 300-second process-group deadline held by
 `scripts/run-bounded-security.py`, the scaling sentinel in its own

@@ -76,10 +76,10 @@ if [ "$pkg_version" != "2.8.5" ]; then
 fi
 
 if command -v lake >/dev/null 2>&1; then
-  (cd "$repo" && lake build)
+  (cd "$repo" && lake build lexpatCAbi)
   (cd "$repo" && lake build FuzzParser)
 else
-  (cd "$repo" && nix develop -c lake build)
+  (cd "$repo" && nix develop -c lake build lexpatCAbi)
   (cd "$repo" && nix develop -c lake build FuzzParser)
 fi
 

@@ -37,6 +37,7 @@ the Nix dev shell.
 
 ```sh
 nix develop -c lake build
+nix develop -c lake build lexpatCAbi
 nix develop -c lake build lexpatTrace
 nix develop -c lake env lean --run tests/OneShotPrecedence.lean
 nix develop -c lake env lean --run tests/StreamingCases.lean
@@ -55,12 +56,13 @@ nix develop -c bash tests/no-admits.sh
 nix develop -c lake env lean LexPat/Encoding/Proofs.lean
 ```
 
-`lake build` builds the library, its proofs and the C ABI artifact; the
-executable is built on demand. A bare build needs nothing outside the Lean
-toolchain, and the C artifact's runtime dependency on the pinned Lean runtime is
-recorded as an `libleanshared.so` `NEEDED` entry. The differential needs a C
-compiler and libexpat from the dev shell; the memory check needs Valgrind from
-the same shell.
+`lake build` builds the library and its proofs and needs nothing outside the
+Lean toolchain. The C ABI artifact is opt-in and built by name with
+`lake build lexpatCAbi`; the executable is built on demand. The artifact's
+runtime dependency on the pinned Lean runtime is recorded as an
+`libleanshared.so` `NEEDED` entry. The differential needs a C compiler and
+libexpat from the dev shell; the memory check needs Valgrind from the same
+shell.
 
 The C ABI contract, differential, artifact verification and memory checks cover
 only the bounded `XML_*` surface below. `tests/c-abi-verify.py` also checks that

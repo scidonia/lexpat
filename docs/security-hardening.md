@@ -75,9 +75,10 @@ delivered revision containing the fix.
 
 Build and documentation issues fixed alongside the security work: a leaked
 developer `RUNPATH` from ambient `NIX_LDFLAGS`; a dev-shell `cc` shim from
-adding Clang; an inaccurate claim that a bare build was library/proofs only;
-and C ABI route wording that was narrowed to the verified subset. None is a
-parser memory-safety defect.
+adding Clang; an inaccurate claim that a bare build was library/proofs only
+(true again now that the C ABI artifact is opt-in); and C ABI route wording
+that was narrowed to the verified subset. None is a parser memory-safety
+defect.
 
 ## Missing libexpat features
 
@@ -169,6 +170,7 @@ The toolchain is pinned by `flake.nix`/`flake.lock`: Lean 4.35.0, Clang/LLVM
 
 ```sh
 nix develop -c lake build
+nix develop -c lake build lexpatCAbi
 nix develop -c bash tests/clean-build.sh
 nix develop -c bash tests/c-abi-contract.sh A1
 nix develop -c bash tests/c-abi-contract.sh A2
